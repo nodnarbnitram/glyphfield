@@ -4,7 +4,13 @@ const shared = {
   format: ["esm" as const],
   dts: true,
   sourcemap: true,
-  external: ["react", "react/jsx-runtime"],
+  external: [
+    "react",
+    "react/jsx-runtime",
+    "@ui-sdk/core",
+    "@ui-sdk/core/agent",
+    "@ui-sdk/core/shortcuts",
+  ],
 };
 
 export default defineConfig([
@@ -18,6 +24,7 @@ export default defineConfig([
       "webgl/index": "src/webgl/index.ts",
       "grid/index": "src/grid/index.ts",
       "adapters/index": "src/adapters/index.ts",
+      "ui-sdk/index": "src/ui-sdk/index.ts",
     },
   },
   {

@@ -1,10 +1,26 @@
 {
   "name": "glyphfield",
   "version": "0.1.0",
-  "description": "Hybrid WebGL2 + 2D grid ASCII & dithered animated background engine with reactive signals",
+  "description": "Hybrid WebGL2 + 2D grid ASCII & dithered animated background engine with reactive signals and @ui-sdk/core support",
+  "keywords": [
+    "ascii",
+    "dither",
+    "bayer",
+    "crosshatch",
+    "webgl2",
+    "shader",
+    "canvas",
+    "background",
+    "generative",
+    "react",
+    "ui-sdk"
+  ],
   "type": "module",
   "license": "MIT",
   "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -29,6 +45,10 @@
     "./adapters": {
       "types": "./dist/adapters/index.d.ts",
       "import": "./dist/adapters/index.js"
+    },
+    "./ui-sdk": {
+      "types": "./dist/ui-sdk/index.d.ts",
+      "import": "./dist/ui-sdk/index.js"
     }
   },
   "files": [
@@ -38,25 +58,33 @@
     "README.md"
   ],
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=18",
+    "@ui-sdk/core": ">=0.1.0-beta.1"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "@ui-sdk/core": {
       "optional": true
     }
   },
   "scripts": {
     "dev": "vite",
     "build": "tsup",
-    "build:playground": "vite build --outDir dist-playground",
+    "build:site": "vite build --outDir dist-site",
+    "build:playground": "vite build --outDir dist-site",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview --outDir dist-playground"
+    "preview": "vite preview --outDir dist-site",
+    "prepublishOnly": "pnpm typecheck && pnpm build"
   },
   "devDependencies": {
-    "@types/react": "^19.0.0",
-    "react": "^19.0.0",
-    "tsup": "^8.4.0",
-    "typescript": "^5.7.0",
-    "vite": "^6.0.0"
+    "@types/react": "^19.3.3",
+    "@ui-sdk/core": "0.1.0-beta.23",
+    "@ui-sdk/react": "0.1.0-beta.23",
+    "react": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0"
   }
 }

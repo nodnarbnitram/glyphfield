@@ -1,55 +1,27 @@
 # glyphfield
 
-A zero-dependency, hybrid **WebGL2 + 2D Grid** engine for animated ASCII, crosshatch, and Bayer-dithered backgrounds — with a unified **reactive signal bus** so any background responds dynamically to live application state.
+A zero-dependency, hybrid **WebGL2 + 2D Grid** engine for animated ASCII, crosshatch, and Bayer-dithered backgrounds — with a unified **reactive signal bus** and first-class **`@ui-sdk/core`** primitive + WebMCP agent bridge.
 
 ## Features
 
 - **Hybrid rendering engine**:
   - **WebGL2 multi-pass pipeline** for dense 60fps 3D raymarched, lensed, and procedural shader worlds quantized through a unified stylizer (`crosshatch`, `bayer`, `ascii`, `halftone`, `braille`, `raw`) with bloom, palettes, light/dark modes, and UI-readability `dim`.
   - **2D Cell-Grid pipeline** with palette-indexed counting-sort batching for discrete entity-driven ASCII worlds like **Night Meadow** (lampposts, moths, clouds, rain, lightning).
-- **Dynamic reactive signals (`BackgroundSignals`)**: Drive *any* scene from the same app telemetry (`intensity`, `load`, `nodes`, `focus`, `trigger("burst")`). Includes `laneToSignals()` so a multi-agent Lane (tickets, agents, context window, compactions) seamlessly drives Meadow *or* any cosmic preset.
-- **Built-in scenes**:
-  - `orbital-ring` — Oblique tilted accretion rim with sweeping dust bands & shepherd arcs
-  - `black-hole` — Gravitationally lensed spinning black hole with swirling vortex & photon ring
-  - `planet-horizon` — Curved planetary limb with pulsing eclipse/aurora corona & satellites
-  - `ringed-planet` — 3D rotating banded gas giant with tilted multi-band rings & shepherd moons
-  - `meadow` — Ported Night/Dusk Meadow with Victorian lampposts, moths, clouds & weather
-- **Production-ready ergonomics**: Zero runtime dependencies, `ResizeObserver`, `IntersectionObserver` (auto-pauses off-screen), `prefers-reduced-motion`, React bindings (`glyphfield/react`), agent-readable `llms.txt` & `engine.snapshot()`.
+- **Dynamic reactive signals (`BackgroundSignals`)**: Drive *any* scene from the same app telemetry (`intensity`, `load`, `nodes`, `focus`, `trigger("burst")`). Includes `laneToSignals()` so a `qip` Lane (tickets, agents, context window, compactions) seamlessly drives Meadow *or* any cosmic preset.
+- **`@ui-sdk/core` primitive & agent bridge (`glyphfield/ui-sdk`)**: Built on `definePrimitive` + `createAgent` / `registerTools` (optional peer dep so core `glyphfield` remains zero-dependency). Works with `@ui-sdk/react`, `@ui-sdk/vue`, `@ui-sdk/svelte`, `@ui-sdk/solid`, and Web Components, and exposes live `snapshot` / `act` / `query` control for AI agents.
+- **Built-in scenes**: `orbital-ring`, `black-hole`, `planet-horizon`, `ringed-planet`, `meadow`.
 
 ## Install
 
 ```bash
 pnpm add glyphfield
+# Optional: for multi-framework createParts & WebMCP agent bridge
+pnpm add @ui-sdk/core @ui-sdk/react
 ```
 
 ## Usage
 
-### Vanilla TypeScript
-
-```ts
-import { createGlyphfield, laneToSignals } from "glyphfield";
-import { blackHole, meadow } from "glyphfield/scenes";
-
-const engine = createGlyphfield(document.getElementById("bg")!, {
-  scene: blackHole(),
-  palette: "emerald",
-  style: { style: "crosshatch", cellSize: 4, bloom: 0.55, dim: 0.15 },
-});
-
-// Drive dynamically from live telemetry
-engine.setSignals({ intensity: 0.7, load: 0.85, nodes: [{ id: "agent-1", activity: 0.9 }] });
-
-// Or drive directly from a qip Lane state
-engine.setSignals(laneToSignals(lane));
-
-// Fire an imperative shockwave / compaction flare
-engine.trigger("burst", { strength: 1 });
-
-// Swap seamlessly between WebGL2 cosmic scenes and 2D Grid scenes
-engine.setScene(meadow());
-```
-
-### React
+### React (`glyphfield/react`)
 
 ```tsx
 import { Glyphfield, useGlyphfield } from "glyphfield/react";
@@ -62,7 +34,7 @@ export function AppBackdrop({ lane }) {
     <Glyphfield
       scene="ringed-planet"
       palette="emerald"
-      stylizer={{ style: "crosshatch", cellSize: 4, bloom: 0.45 }}
+      stylizer={{ style: "crosshatch", cellSize: 4, bloom: 0.34 }}
       dim={0.2}
       signals={laneToSignals(lane)}
       onReady={onReady}
@@ -71,39 +43,60 @@ export function AppBackdrop({ lane }) {
 }
 ```
 
-### Author a Custom WebGL2 ASCII Scene
+### Vercel UI SDK (`glyphfield/ui-sdk`)
 
-```ts
-import { createShaderScene } from "glyphfield/webgl";
+```tsx
+import { createParts } from "@ui-sdk/react";
+import { glyphfieldPrimitive, createGlyphfieldAgent } from "glyphfield/ui-sdk";
+import { laneToSignals } from "glyphfield";
 
-export const customNebula = () =>
-  createShaderScene({
-    descriptor: {
-      id: "custom-nebula",
-      name: "Custom Nebula",
-      description: "Domain-warped FBM nebula",
-      signalMap: {
-        intensity: "Drift speed",
-        load: "Cloud density",
-        nodes: "Unused",
-        burst: "Flash pulse",
-      },
-    },
-    fragment: `
-      vec4 shade(vec2 uv) {
-        float n = fbm(uv * 4.0 + vec2(uTime * (0.1 + uIntensity * 0.3), 0.0));
-        float lum = smoothstep(0.55 - uLoad * 0.3, 0.9, n) + uBurst * 0.35;
-        return vec4(lum, lum * 0.6, uBurst * 0.5, 0.0);
-      }
-    `,
-  });
+const { agent } = createGlyphfieldAgent({ registerWebMCP: true });
+const Glyphfield = createParts(glyphfieldPrimitive, { root: "div", overlay: "div" });
+
+export function Background({ lane }) {
+  return (
+    <Glyphfield.Root
+      aria-label="Background"
+      defaultScene="black-hole"
+      defaultPalette="emerald"
+      defaultStyle="crosshatch"
+      signals={laneToSignals(lane)}
+    />
+  );
+}
 ```
 
-## Playground
+### Vanilla TypeScript (`glyphfield`)
+
+```ts
+import { createGlyphfield, laneToSignals } from "glyphfield";
+import { blackHole, meadow } from "glyphfield/scenes";
+
+const engine = createGlyphfield(document.getElementById("bg")!, {
+  scene: blackHole(),
+  palette: "emerald",
+  style: { style: "crosshatch", cellSize: 4, bloom: 0.34, dim: 0.15 },
+});
+
+engine.setSignals(laneToSignals(lane));
+engine.trigger("burst", { strength: 1 });
+engine.setScene(meadow());
+```
+
+## Self-Hosting the Studio Site
+
+`pnpm build:site` produces a completely static, self-contained bundle in `dist-site/` (including `/favicon.svg` and `/llms.txt`) ready to deploy to Cloudflare Pages, Vercel, Netlify, or any static host on your custom domain:
 
 ```bash
 pnpm install
-pnpm dev
+pnpm build:site     # outputs static site to dist-site/
+pnpm preview        # preview dist-site/ locally
 ```
 
-Open `http://localhost:5179` to explore all 5 scenes, switch stylizer modes (`crosshatch`, `bayer`, `ascii`, `halftone`, `braille`, `raw`), test palettes, simulate a live Lane (tickets, agents, context, compaction bursts), preview mock foreground UI readability, and copy ready-to-use React/Vanilla code.
+### Studio Keyboard Shortcuts (via `@ui-sdk/core/shortcuts`)
+
+- `1`–`5`: Switch between all 5 scenes
+- `Space`: Trigger a burst / shockwave / lightning flash
+- `H`: Show/hide Studio controls
+- `M`: Toggle Mock UI legibility preview
+- `D`: Toggle dark / light mode

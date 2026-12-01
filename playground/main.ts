@@ -1,5 +1,6 @@
+import { registerShortcut } from "@ui-sdk/core/shortcuts";
+import { bind } from "@ui-sdk/core/renderer";
 import {
-  createGlyphfield,
   laneToSignals,
   PALETTES,
   type AgentRole,
@@ -9,13 +10,19 @@ import {
   type StyleMode,
 } from "../src";
 import {
-  createScene,
   MAX_LAMPS,
   type BuiltinSceneId,
   type CloudStyle,
   type MeadowWeather,
   type RainStyle,
 } from "../src/scenes";
+import {
+  createGlyphfieldAgent,
+  glyphfieldPrimitive,
+} from "../src/ui-sdk";
+
+// 1. Initialize @ui-sdk/core agent bridge BEFORE primitives mount so it discovers them live.
+const { agent } = createGlyphfieldAgent({ registerWebMCP: true });
 
 const SCENE_IDS: { id: BuiltinSceneId; label: string }[] = [
   { id: "orbital-ring", label: "Orbital Ring" },
@@ -31,6 +38,7 @@ const MODES: ColorMode[] = ["dark", "light"];
 const CLOUDS: CloudStyle[] = ["cover", "front", "deck"];
 const RAINS: RainStyle[] = ["shower", "drizzle", "storm"];
 const ROLES: AgentRole[] = ["worker", "reviewer", "advisor"];
+type SnippetTab = "react" | "vanilla" | "ui-sdk";
 
 const params = new URLSearchParams(location.search);
 function pick<T extends string>(key: string, valid: readonly T[], fallback: T): T {
@@ -38,28 +46,30 @@ function pick<T extends string>(key: string, valid: readonly T[], fallback: T): 
   return valid.find((item) => item === v) ?? fallback;
 }
 
-let sceneId: BuiltinSceneId = pick(
+const initialScene = pick(
   "scene",
   SCENE_IDS.map((s) => s.id),
   "black-hole",
 );
-let styleMode: StyleMode = pick("style", STYLES, "crosshatch");
-let paletteName: PaletteName = pick("palette", PALETTE_NAMES, "emerald");
-let colorMode: ColorMode = pick("mode", MODES, "dark");
-let cellSize = Number(params.get("cell")) || 4;
-let bloom = params.has("bloom") ? Number(params.get("bloom")) : 0.34;
+const initialStyle = pick("style", STYLES, "crosshatch");
+const initialPalette = pick("palette", PALETTE_NAMES, "emerald");
+const initialMode = pick("mode", MODES, "dark");
+const initialCell = Number(params.get("cell")) || 4;
+const initialBloom = params.has("bloom") ? Number(params.get("bloom")) : 0.34;
+const initialDim = params.has("dim") ? Number(params.get("dim")) : 0;
+
 let contrast = 1.06;
-let dim = params.has("dim") ? Number(params.get("dim")) : 0;
 let weather: MeadowWeather = {
   clouds: pick("clouds", CLOUDS, "cover"),
   rain: pick("rain", RAINS, "shower"),
 };
 let simulating = false;
-let copyFeedback = false;
+let copyFeedback = "";
+let snippetTab: SnippetTab = "react";
 let nextTicket = 216;
 let nextAgent = 1;
 
-// Live Lane state — drives EVERY scene through laneToSignals()!
+// Live Lane state — drives EVERY scene through laneToSignals()
 const lane: LaneState = {
   driver: { context: 0.42, compacting: false, ticketId: null },
   tickets: [
@@ -79,7 +89,6 @@ addAgent("QAN-214", "worker");
 addAgent("QAN-214", "advisor");
 addAgent("QAN-215", "worker");
 
-// Optional manual intensity/load boost on top of Lane telemetry
 let manualIntensity: number | null = null;
 let manualLoad: number | null = null;
 
@@ -90,8 +99,6 @@ function buildSignals() {
   return base;
 }
 
-document.documentElement.dataset.mode = colorMode;
-
 const stage = document.getElementById("stage")!;
 const drawer = document.getElementById("drawer")!;
 const openBtn = document.getElementById("open-drawer")!;
@@ -99,17 +106,52 @@ const mockUi = document.getElementById("mock-ui")!;
 const mockAgents = document.getElementById("mock-agents")!;
 const mockLoad = document.getElementById("mock-load")!;
 const mockRenderer = document.getElementById("mock-renderer")!;
+const hudScene = document.getElementById("hud-scene")!;
 
-const engine = createGlyphfield(stage, {
-  scene: createScene(sceneId, { weather }),
-  palette: paletteName,
-  mode: colorMode,
-  style: { style: styleMode, cellSize, bloom, contrast, dim },
+// 2. Mount the background through @ui-sdk/core's glyphfieldPrimitive!
+const bg = glyphfieldPrimitive({
+  id: "studio-bg",
+  defaultScene: initialScene,
+  defaultStyle: initialStyle,
+  defaultPalette: initialPalette,
+  defaultMode: initialMode,
+  defaultCellSize: initialCell,
+  defaultBloom: initialBloom,
+  defaultDim: initialDim,
   signals: buildSignals(),
+  sceneOptions: { weather },
 });
 
-// Expose for inspection / headless verification
-(window as unknown as Record<string, unknown>).__glyphfield = engine;
+const rootPart = bg.part("root");
+bind(rootPart, stage);
+
+// Expose both the engine and the @ui-sdk/core agent bridge for console/agent inspection
+(window as unknown as Record<string, unknown>).__glyphfield = bg.api;
+(window as unknown as Record<string, unknown>).__glyphfieldAgent = agent;
+
+// Keep DOM theme, URL, HUD, and Studio UI in sync whenever state changes (from UI OR agent!)
+function syncChrome() {
+  const st = bg.get();
+  document.documentElement.dataset.mode = st.mode;
+  const label = SCENE_IDS.find((s) => s.id === st.scene)?.label ?? st.scene;
+  hudScene.textContent = label;
+  mockRenderer.textContent = st.renderer.toUpperCase();
+
+  params.set("scene", st.scene);
+  params.set("style", st.style);
+  params.set("palette", st.palette);
+  params.set("mode", st.mode);
+  params.set("cell", String(st.cellSize));
+  params.set("bloom", st.bloom.toFixed(2));
+  if (st.dim > 0) params.set("dim", st.dim.toFixed(2));
+  else params.delete("dim");
+  history.replaceState(null, "", `?${params}`);
+}
+
+bg.subscribe(() => {
+  syncChrome();
+  renderDrawer();
+});
 
 if (params.get("ui") === "0") {
   drawer.hidden = true;
@@ -121,30 +163,39 @@ openBtn.addEventListener("click", () => {
   openBtn.hidden = true;
 });
 
-function saveUrl() {
-  params.set("scene", sceneId);
-  params.set("style", styleMode);
-  params.set("palette", paletteName);
-  params.set("mode", colorMode);
-  params.set("cell", String(cellSize));
-  params.set("bloom", bloom.toFixed(2));
-  if (dim > 0) params.set("dim", dim.toFixed(2));
-  else params.delete("dim");
-  history.replaceState(null, "", `?${params}`);
-}
+// 3. Register global keyboard shortcuts via @ui-sdk/core/shortcuts
+SCENE_IDS.forEach((s, idx) => {
+  registerShortcut(String(idx + 1), () => {
+    bg.api.setScene(s.id);
+    if (s.id === "meadow") bg.api.setSceneOptions({ weather });
+    pushSignals();
+  });
+});
+registerShortcut("space", () => bg.api.triggerBurst(1.15));
+registerShortcut("h", () => {
+  const nextHidden = !drawer.hidden;
+  drawer.hidden = nextHidden;
+  openBtn.hidden = !nextHidden;
+});
+registerShortcut("m", () => {
+  mockUi.hidden = !mockUi.hidden;
+  renderDrawer();
+});
+registerShortcut("d", () => {
+  bg.api.setMode(bg.api.mode() === "dark" ? "light" : "dark");
+});
 
 function pushSignals() {
   const sig = buildSignals();
-  engine.setSignals(sig);
+  bg.api.setSignals(sig);
   mockAgents.textContent = String(lane.agents.length);
   mockLoad.textContent = `${Math.round((sig.load ?? 0) * 100)}%`;
-  mockRenderer.textContent = engine.snapshot().scene.renderer.toUpperCase();
 }
 
 function compact(target: { context: number; compacting: boolean }) {
   if (target.compacting) return;
   target.compacting = true;
-  engine.trigger("burst", { strength: 1.15 });
+  bg.api.triggerBurst(1.15);
   pushSignals();
   renderDrawer();
   setTimeout(() => {
@@ -155,29 +206,51 @@ function compact(target: { context: number; compacting: boolean }) {
   }, 3600);
 }
 
-function switchScene(nextId: BuiltinSceneId) {
-  sceneId = nextId;
-  engine.setScene(createScene(sceneId, { weather }), false);
-  if (sceneId === "meadow") {
-    engine.setSceneOptions({ weather });
-  }
-  pushSignals();
-  saveUrl();
-  renderDrawer();
-}
-
 function generateSnippet(): string {
+  const st = bg.get();
+  if (snippetTab === "vanilla") {
+    return `import { createGlyphfield, laneToSignals } from "glyphfield";
+import { createScene } from "glyphfield/scenes";
+
+const engine = createGlyphfield(document.getElementById("bg")!, {
+  scene: createScene("${st.scene}"),
+  palette: "${st.palette}",
+  mode: "${st.mode}",
+  style: { style: "${st.style}", cellSize: ${st.cellSize}, bloom: ${st.bloom.toFixed(2)}, dim: ${st.dim.toFixed(2)} },
+  signals: laneToSignals(lane),
+});`;
+  }
+  if (snippetTab === "ui-sdk") {
+    return `import { createParts } from "@ui-sdk/react";
+import { glyphfieldPrimitive, createGlyphfieldAgent } from "glyphfield/ui-sdk";
+import { laneToSignals } from "glyphfield";
+
+const { agent } = createGlyphfieldAgent({ registerWebMCP: true });
+const Glyphfield = createParts(glyphfieldPrimitive, { root: "div", overlay: "div" });
+
+export function Background({ lane }) {
+  return (
+    <Glyphfield.Root
+      defaultScene="${st.scene}"
+      defaultPalette="${st.palette}"
+      defaultStyle="${st.style}"
+      defaultMode="${st.mode}"
+      signals={laneToSignals(lane)}
+    />
+  );
+}`;
+  }
   return `import { Glyphfield } from "glyphfield/react";
 import { laneToSignals } from "glyphfield";
 
 export function Background({ lane }) {
   return (
     <Glyphfield
-      scene="${sceneId}"
-      palette="${paletteName}"
-      mode="${colorMode}"
-      stylizer={{ style: "${styleMode}", cellSize: ${cellSize}, bloom: ${bloom.toFixed(2)} }}
-      dim={${dim.toFixed(2)}}
+      scene="${st.scene}"
+      palette="${st.palette}"
+      mode="${st.mode}"
+      stylizer={{ style: "${st.style}", cellSize: ${st.cellSize}, bloom: ${st.bloom.toFixed(2)} }}
+      dim={${st.dim.toFixed(2)}}
       signals={laneToSignals(lane)}
     />
   );
@@ -187,8 +260,9 @@ export function Background({ lane }) {
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
 function renderDrawer() {
-  const snap = engine.snapshot();
-  const isWebGL = snap.scene.renderer === "webgl2";
+  const st = bg.get();
+  const snap = bg.api.snapshot();
+  const isWebGL = st.renderer === "webgl2";
   const sig = buildSignals();
   const curIntensity = sig.intensity ?? 0.3;
   const curLoad = sig.load ?? 0.35;
@@ -224,7 +298,7 @@ function renderDrawer() {
     <div class="drawer-head">
       <div class="brand">
         <strong>glyphfield</strong>
-        <span>${snap.scene.renderer}</span>
+        <span class="agent-badge">ui-sdk</span>
       </div>
       <div style="display:flex;gap:4px">
         <button data-act="mock" aria-pressed="${!mockUi.hidden}">mock ui</button>
@@ -233,10 +307,10 @@ function renderDrawer() {
     </div>
 
     <div class="section">
-      <div class="section-title"><span>Scene</span><span>5 built-in</span></div>
+      <div class="section-title"><span>Scene</span><span>keys 1–5</span></div>
       <div class="scene-grid">
         ${SCENE_IDS.map(
-          (s) => `<button data-act="scene" data-val="${s.id}" aria-pressed="${s.id === sceneId}">${s.label}</button>`,
+          (s) => `<button data-act="scene" data-val="${s.id}" aria-pressed="${s.id === st.scene}">${s.label}</button>`,
         ).join("")}
       </div>
     </div>
@@ -247,17 +321,17 @@ function renderDrawer() {
       <div class="section">
         <div class="section-title"><span>ASCII / Dither Stylizer</span></div>
         <div class="seg">
-          ${STYLES.map((st) => `<button data-act="style" data-val="${st}" aria-pressed="${st === styleMode}">${st}</button>`).join("")}
+          ${STYLES.map((s) => `<button data-act="style" data-val="${s}" aria-pressed="${s === st.style}">${s}</button>`).join("")}
         </div>
         <div class="row">
           <label>cell size</label>
-          <input type="range" min="2" max="14" step="1" value="${cellSize}" data-slider="cellSize" />
-          <output>${cellSize}px</output>
+          <input type="range" min="2" max="14" step="1" value="${st.cellSize}" data-slider="cellSize" />
+          <output>${st.cellSize}px</output>
         </div>
         <div class="row">
           <label>bloom</label>
-          <input type="range" min="0" max="120" value="${Math.round(bloom * 100)}" data-slider="bloom" />
-          <output>${pct(bloom)}</output>
+          <input type="range" min="0" max="120" value="${Math.round(st.bloom * 100)}" data-slider="bloom" />
+          <output>${pct(st.bloom)}</output>
         </div>
         <div class="row">
           <label>contrast</label>
@@ -292,7 +366,7 @@ function renderDrawer() {
           ? `<div class="swatches">
               ${PALETTE_NAMES.map(
                 (p) => `
-                  <button class="swatch" data-act="palette" data-val="${p}" aria-pressed="${p === paletteName}">
+                  <button class="swatch" data-act="palette" data-val="${p}" aria-pressed="${p === st.palette}">
                     <span class="swatch-dot" style="background:${PALETTES[p].accent ?? PALETTES[p].stops[2]}"></span>
                     <span>${p}</span>
                   </button>`,
@@ -303,24 +377,28 @@ function renderDrawer() {
       <div class="row">
         <label>mode</label>
         <div class="seg">
-          ${MODES.map((m) => `<button data-act="mode" data-val="${m}" aria-pressed="${m === colorMode}">${m}</button>`).join("")}
+          ${MODES.map((m) => `<button data-act="mode" data-val="${m}" aria-pressed="${m === st.mode}">${m}</button>`).join("")}
         </div>
       </div>
       <div class="row">
         <label>dim</label>
-        <input type="range" min="0" max="85" value="${Math.round(dim * 100)}" data-slider="dim" />
-        <output>${pct(dim)}</output>
+        <input type="range" min="0" max="85" value="${Math.round(st.dim * 100)}" data-slider="dim" />
+        <output>${pct(st.dim)}</output>
       </div>
     </div>
 
     <div class="section">
-      <div class="section-title"><span>Dynamic Signals</span><span>live bus</span></div>
-      <div class="signal-map">
-        <b>intensity:</b> ${snap.scene.signalMap.intensity}<br/>
-        <b>load:</b> ${snap.scene.signalMap.load}<br/>
-        <b>nodes:</b> ${snap.scene.signalMap.nodes}<br/>
-        <b>burst:</b> ${snap.scene.signalMap.burst}
-      </div>
+      <div class="section-title"><span>Dynamic Signals</span><span>space = burst</span></div>
+      ${
+        snap
+          ? `<div class="signal-map">
+              <b>intensity:</b> ${snap.scene.signalMap.intensity}<br/>
+              <b>load:</b> ${snap.scene.signalMap.load}<br/>
+              <b>nodes:</b> ${snap.scene.signalMap.nodes}<br/>
+              <b>burst:</b> ${snap.scene.signalMap.burst}
+            </div>`
+          : ""
+      }
       <div class="row">
         <label>intensity</label>
         <input type="range" min="0" max="100" value="${Math.round(curIntensity * 100)}" data-slider="intensity" />
@@ -346,7 +424,16 @@ function renderDrawer() {
     </div>
 
     <div class="section">
-      <button data-act="copy" class="btn-primary">${copyFeedback ? "copied react snippet!" : "copy react snippet"}</button>
+      <div class="section-title"><span>Export &amp; Share</span><span><a href="/llms.txt" target="_blank" style="color:var(--accent);text-decoration:none">llms.txt</a></span></div>
+      <div class="code-tabs">
+        ${(["react", "vanilla", "ui-sdk"] as const)
+          .map((tab) => `<button data-act="tab" data-val="${tab}" aria-pressed="${tab === snippetTab}">${tab}</button>`)
+          .join("")}
+      </div>
+      <div class="actions-row">
+        <button data-act="copy" class="btn-primary">${copyFeedback === "code" ? "copied!" : `copy ${snippetTab}`}</button>
+        <button data-act="share">${copyFeedback === "url" ? "url copied!" : "share url"}</button>
+      </div>
     </div>
   `;
 }
@@ -359,30 +446,24 @@ drawer.addEventListener("input", (e) => {
 
   const slider = input.dataset.slider;
   if (slider === "cellSize") {
-    cellSize = val;
     if (out) out.textContent = `${val}px`;
-    engine.setStyle({ cellSize });
-    saveUrl();
+    bg.api.setCellSize(val);
     return;
   }
   if (slider === "bloom") {
-    bloom = val / 100;
-    if (out) out.textContent = pct(bloom);
-    engine.setStyle({ bloom });
-    saveUrl();
+    if (out) out.textContent = pct(val / 100);
+    bg.api.setBloom(val / 100);
     return;
   }
   if (slider === "contrast") {
     contrast = val / 100;
     if (out) out.textContent = pct(contrast);
-    engine.setStyle({ contrast });
+    bg.api.engine()?.setStyle({ contrast });
     return;
   }
   if (slider === "dim") {
-    dim = val / 100;
-    if (out) out.textContent = pct(dim);
-    engine.setDim(dim);
-    saveUrl();
+    if (out) out.textContent = pct(val / 100);
+    bg.api.setDim(val / 100);
     return;
   }
   if (slider === "intensity") {
@@ -416,33 +497,33 @@ drawer.addEventListener("click", (e) => {
   const { act, val = "", id = "" } = btn.dataset;
 
   if (act === "scene") {
-    switchScene(val as BuiltinSceneId);
+    bg.api.setScene(val as BuiltinSceneId);
+    if (val === "meadow") bg.api.setSceneOptions({ weather });
+    pushSignals();
     return;
   }
   if (act === "style") {
-    styleMode = val as StyleMode;
-    engine.setStyle({ style: styleMode });
-    saveUrl();
-  } else if (act === "palette") {
-    paletteName = val as PaletteName;
-    colorMode = PALETTES[paletteName].mode;
-    document.documentElement.dataset.mode = colorMode;
-    engine.setPalette(paletteName);
-    engine.setMode(colorMode);
-    saveUrl();
-  } else if (act === "mode") {
-    colorMode = val as ColorMode;
-    document.documentElement.dataset.mode = colorMode;
-    engine.setMode(colorMode);
-    saveUrl();
-  } else if (act === "clouds") {
+    bg.api.setStyle(val as StyleMode);
+    return;
+  }
+  if (act === "palette") {
+    const p = val as PaletteName;
+    bg.api.setPalette(p);
+    bg.api.setMode(PALETTES[p].mode);
+    return;
+  }
+  if (act === "mode") {
+    bg.api.setMode(val as ColorMode);
+    return;
+  }
+  if (act === "clouds") {
     weather = { ...weather, clouds: val as CloudStyle };
-    engine.setSceneOptions({ weather });
+    bg.api.setSceneOptions({ weather });
   } else if (act === "rain") {
     weather = { ...weather, rain: val as RainStyle };
-    engine.setSceneOptions({ weather });
+    bg.api.setSceneOptions({ weather });
   } else if (act === "burst") {
-    engine.trigger("burst", { strength: 1.15 });
+    bg.api.triggerBurst(1.15);
     return;
   } else if (act === "simulate") {
     simulating = !simulating;
@@ -456,6 +537,8 @@ drawer.addEventListener("click", (e) => {
     drawer.hidden = true;
     openBtn.hidden = false;
     return;
+  } else if (act === "tab") {
+    snippetTab = val as SnippetTab;
   } else if (act === "add-ticket") {
     if (lane.tickets.length < MAX_LAMPS) {
       const tid = `QAN-${nextTicket++}`;
@@ -485,10 +568,19 @@ drawer.addEventListener("click", (e) => {
     pushSignals();
   } else if (act === "copy") {
     navigator.clipboard?.writeText(generateSnippet());
-    copyFeedback = true;
+    copyFeedback = "code";
     renderDrawer();
     setTimeout(() => {
-      copyFeedback = false;
+      copyFeedback = "";
+      renderDrawer();
+    }, 1800);
+    return;
+  } else if (act === "share") {
+    navigator.clipboard?.writeText(location.href);
+    copyFeedback = "url";
+    renderDrawer();
+    setTimeout(() => {
+      copyFeedback = "";
       renderDrawer();
     }, 1800);
     return;
@@ -535,5 +627,6 @@ setInterval(() => {
   if (dirty) renderDrawer();
 }, 1000);
 
+syncChrome();
 pushSignals();
 renderDrawer();

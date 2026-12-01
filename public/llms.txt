@@ -1,0 +1,110 @@
+# glyphfield
+
+> Hybrid WebGL2 + 2D Grid ASCII & Dithered Animated Background Engine with Reactive Signals and `@ui-sdk/core` Primitive + Agent Bridge. Zero runtime dependencies.
+
+## Package Entrypoints
+
+- `glyphfield` — Core runtime (`GlyphfieldEngine`, `createGlyphfield`), palettes (`PALETTES`, `resolvePalette`), reactive signals (`BackgroundSignals`, `SignalNode`), and domain adapters (`laneToSignals`).
+- `glyphfield/scenes` — Built-in reactive scenes:
+  - `orbitalRing()` — Tilted oblique accretion rim with sweeping flow and shepherd arcs (WebGL2)
+  - `blackHole()` — Gravitationally lensed spinning black hole with swirling vortex & photon ring (WebGL2)
+  - `planetHorizon()` — Curved dark planet limb with pulsing eclipse/aurora corona & satellites (WebGL2)
+  - `ringedPlanet()` — 3D rotating banded gas giant with tilted multi-band rings & shepherd moons (WebGL2)
+  - `meadow()` — 2D ASCII cell-grid night/dusk meadow with Victorian lampposts, moths, clouds, rain & lightning (2D Grid)
+- `glyphfield/react` — `<Glyphfield />` component and `useGlyphfield()` hook (`"use client"`).
+- `glyphfield/ui-sdk` — First-class `@ui-sdk/core` primitive (`glyphfieldPrimitive`), controller (`createGlyphfieldController`), and WebMCP agent bridge (`createGlyphfieldAgent`). Works with `@ui-sdk/react`, `@ui-sdk/vue`, `@ui-sdk/svelte`, `@ui-sdk/solid`, and Web Components via `createParts`.
+- `glyphfield/webgl` — `createShaderScene()` + `GLSL_COMMON` + multi-pass ASCII/Crosshatch/Bayer/Halftone/Braille stylizer.
+- `glyphfield/grid` — `GridCanvas`, `buildDualTonePalette`, `createGlowSprite`, `paintCellGrid` for custom 2D ASCII worlds.
+- `glyphfield/adapters` — `laneToSignals()`, `laneFromCounts()`, `LaneState`.
+
+## Quick Start (React)
+
+```tsx
+import { Glyphfield, useGlyphfield } from "glyphfield/react";
+import { laneToSignals } from "glyphfield";
+
+export function Backdrop({ lane }) {
+  const { engineRef, onReady } = useGlyphfield();
+  return (
+    <Glyphfield
+      scene="ringed-planet"
+      palette="emerald"
+      stylizer={{ style: "crosshatch", cellSize: 4, bloom: 0.34 }}
+      dim={0.2}
+      signals={laneToSignals(lane)}
+      onReady={onReady}
+    />
+  );
+}
+```
+
+## Quick Start (@ui-sdk/core + Agent Bridge)
+
+```tsx
+import { createParts } from "@ui-sdk/react";
+import { glyphfieldPrimitive, createGlyphfieldAgent } from "glyphfield/ui-sdk";
+import { laneToSignals } from "glyphfield";
+
+// Create the agent bridge before mounting primitives:
+const { agent } = createGlyphfieldAgent({ registerWebMCP: true });
+
+// Render with @ui-sdk/react (or vue / svelte / solid / web):
+const Glyphfield = createParts(glyphfieldPrimitive, { root: "div", overlay: "div" });
+
+export function App({ lane }) {
+  return (
+    <Glyphfield.Root
+      aria-label="Background"
+      defaultScene="black-hole"
+      defaultPalette="emerald"
+      defaultStyle="crosshatch"
+      signals={laneToSignals(lane)}
+    />
+  );
+}
+
+// An AI agent can inspect & drive the mounted background via @ui-sdk/core/agent:
+// agent.snapshot()
+// await agent.act({ steps: [
+//   { ref: "Background", action: "setScene", args: ["ringed-planet"] },
+//   { ref: "Background", action: "triggerBurst", args: [1.2] }
+// ] })
+```
+
+## Universal Signal Contract (`BackgroundSignals`)
+
+| Field | Range / Type | Effect across scenes |
+|---|---|---|
+| `intensity` | `0..1` | Spin speed, turbulence, aurora shimmer, wind gusts |
+| `load` | `0..1` | Cloud cover, accretion disk mass, ring span, corona width |
+| `focus` | `{ x, y } \| string \| null` | Focal apex / target lamp / pointer drift |
+| `nodes` | `SignalNode[]` | Lampposts & moths (Meadow), orbiting plasma motes (Black Hole), shepherd moons (Ringed Planet), satellites (Horizon), shepherd glints (Orbital Ring) |
+| `trigger("burst")` | `{ strength?, x?, y? }` | Rain + lightning (Meadow), relativistic shockwave (Black Hole), radial wave (Ring), CME flare (Horizon), polar aurora (Saturn) |
+
+## Authoring a Custom WebGL2 ASCII Scene
+
+```ts
+import { createShaderScene } from "glyphfield/webgl";
+
+export const myWave = () =>
+  createShaderScene({
+    descriptor: {
+      id: "my-wave",
+      name: "My Wave",
+      description: "Custom procedural wave rendered through the glyphfield stylizer.",
+      signalMap: {
+        intensity: "Wave speed",
+        load: "Wave amplitude",
+        nodes: "Unused",
+        burst: "Pulse flash",
+      },
+    },
+    fragment: `
+      vec4 shade(vec2 uv) {
+        float w = 0.5 + 0.5 * sin(uv.x * 12.0 + uTime * (1.0 + uIntensity * 3.0));
+        float lum = smoothstep(0.2, 0.9, w * (0.5 + 0.5 * uLoad)) + uBurst * 0.4;
+        return vec4(lum, lum * 0.5, uBurst, 0.0);
+      }
+    `,
+  });
+```

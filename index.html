@@ -3,11 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>glyphfield — ASCII &amp; Dither Background Studio</title>
+    <title>glyphfield — ASCII &amp; Dither Animated Background Engine</title>
+    <meta
+      name="description"
+      content="Zero-dependency hybrid WebGL2 + 2D grid engine for ASCII, crosshatch, and Bayer-dithered animated backgrounds with reactive signals and @ui-sdk/core support."
+    />
+    <meta property="og:title" content="glyphfield — ASCII &amp; Dither Background Engine" />
+    <meta
+      property="og:description"
+      content="Hybrid WebGL2 + 2D ASCII background engine with reactive signals, cosmic presets, Night Meadow, and @ui-sdk/core agent bridge."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#020504" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/playground/style.css" />
   </head>
   <body>
-    <div id="stage" class="stage"></div>
+    <div id="stage" class="stage" aria-label="Background"></div>
+
+    <div id="hud" class="hud" aria-hidden="true">
+      <span id="hud-scene" class="hud-scene">Black Hole</span>
+      <span class="hud-sep">·</span>
+      <span class="hud-keys">1–5 scenes · space burst · h studio</span>
+    </div>
 
     <main id="mock-ui" class="mock-ui" hidden>
       <div class="mock-card">
@@ -18,7 +37,7 @@
           and compaction bursts translate natively across cosmic shaders and 2D ASCII worlds.
         </p>
         <div class="mock-metrics">
-          <div><span class="k">ACTIVE AGENTS</span><strong id="mock-agents">6</strong></div>
+          <div><span class="k">ACTIVE AGENTS</span><strong id="mock-agents">5</strong></div>
           <div><span class="k">CONTEXT LOAD</span><strong id="mock-load">42%</strong></div>
           <div><span class="k">RENDERER</span><strong id="mock-renderer">WEBGL2</strong></div>
         </div>

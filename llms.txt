@@ -1,6 +1,6 @@
 # glyphfield
 
-> Hybrid WebGL2 + 2D Grid ASCII & Dithered Animated Background Engine with Reactive Signals. Zero runtime dependencies.
+> Hybrid WebGL2 + 2D Grid ASCII & Dithered Animated Background Engine with Reactive Signals and `@ui-sdk/core` Primitive + Agent Bridge. Zero runtime dependencies.
 
 ## Package Entrypoints
 
@@ -12,35 +12,10 @@
   - `ringedPlanet()` — 3D rotating banded gas giant with tilted multi-band rings & shepherd moons (WebGL2)
   - `meadow()` — 2D ASCII cell-grid night/dusk meadow with Victorian lampposts, moths, clouds, rain & lightning (2D Grid)
 - `glyphfield/react` — `<Glyphfield />` component and `useGlyphfield()` hook (`"use client"`).
+- `glyphfield/ui-sdk` — First-class `@ui-sdk/core` primitive (`glyphfieldPrimitive`), controller (`createGlyphfieldController`), and WebMCP agent bridge (`createGlyphfieldAgent`). Works with `@ui-sdk/react`, `@ui-sdk/vue`, `@ui-sdk/svelte`, `@ui-sdk/solid`, and Web Components via `createParts`.
 - `glyphfield/webgl` — `createShaderScene()` + `GLSL_COMMON` + multi-pass ASCII/Crosshatch/Bayer/Halftone/Braille stylizer.
 - `glyphfield/grid` — `GridCanvas`, `buildDualTonePalette`, `createGlowSprite`, `paintCellGrid` for custom 2D ASCII worlds.
 - `glyphfield/adapters` — `laneToSignals()`, `laneFromCounts()`, `LaneState`.
-
-## Quick Start (Vanilla)
-
-```ts
-import { createGlyphfield, laneToSignals } from "glyphfield";
-import { blackHole } from "glyphfield/scenes";
-
-const engine = createGlyphfield(containerEl, {
-  scene: blackHole(),
-  palette: "emerald",
-  style: { style: "crosshatch", cellSize: 4, bloom: 0.55, dim: 0.15 },
-  signals: { intensity: 0.4, load: 0.5 },
-});
-
-// Drive dynamically from any app telemetry or qip Lane state:
-engine.setSignals(laneToSignals(laneState));
-
-// Trigger an imperative visual surge (e.g. compaction, deploy, message):
-engine.trigger("burst", { strength: 1.0 });
-
-// Hot-swap scenes (even across WebGL2 <-> 2D Grid):
-engine.setScene(meadow());
-
-// Machine-readable state introspection:
-const state = engine.snapshot();
-```
 
 ## Quick Start (React)
 
@@ -54,13 +29,46 @@ export function Backdrop({ lane }) {
     <Glyphfield
       scene="ringed-planet"
       palette="emerald"
-      stylizer={{ style: "crosshatch", cellSize: 4, bloom: 0.45 }}
+      stylizer={{ style: "crosshatch", cellSize: 4, bloom: 0.34 }}
       dim={0.2}
       signals={laneToSignals(lane)}
       onReady={onReady}
     />
   );
 }
+```
+
+## Quick Start (@ui-sdk/core + Agent Bridge)
+
+```tsx
+import { createParts } from "@ui-sdk/react";
+import { glyphfieldPrimitive, createGlyphfieldAgent } from "glyphfield/ui-sdk";
+import { laneToSignals } from "glyphfield";
+
+// Create the agent bridge before mounting primitives:
+const { agent } = createGlyphfieldAgent({ registerWebMCP: true });
+
+// Render with @ui-sdk/react (or vue / svelte / solid / web):
+const Glyphfield = createParts(glyphfieldPrimitive, { root: "div", overlay: "div" });
+
+export function App({ lane }) {
+  return (
+    <Glyphfield.Root
+      aria-label="Background"
+      defaultScene="black-hole"
+      defaultPalette="emerald"
+      defaultStyle="crosshatch"
+      signals={laneToSignals(lane)}
+    />
+  );
+}
+
+// An AI agent can inspect & drive the mounted background via @ui-sdk/core/agent:
+// agent.snapshot()
+// await agent.act({ steps: [
+//   { ref: "Background", action: "setScene", args: ["ringed-planet"] },
+//   { ref: "Background", action: "triggerBurst", args: [1.2] }
+// ] })
 ```
 
 ## Universal Signal Contract (`BackgroundSignals`)
@@ -70,7 +78,7 @@ export function Backdrop({ lane }) {
 | `intensity` | `0..1` | Spin speed, turbulence, aurora shimmer, wind gusts |
 | `load` | `0..1` | Cloud cover, accretion disk mass, ring span, corona width |
 | `focus` | `{ x, y } \| string \| null` | Focal apex / target lamp / pointer drift |
-| `nodes` | `SignalNode[]` | Lampposts & moths (Meadow), orbiting plasma knots (Black Hole), shepherd moons (Ringed Planet), satellites (Horizon), shepherd arcs (Orbital Ring) |
+| `nodes` | `SignalNode[]` | Lampposts & moths (Meadow), orbiting plasma motes (Black Hole), shepherd moons (Ringed Planet), satellites (Horizon), shepherd glints (Orbital Ring) |
 | `trigger("burst")` | `{ strength?, x?, y? }` | Rain + lightning (Meadow), relativistic shockwave (Black Hole), radial wave (Ring), CME flare (Horizon), polar aurora (Saturn) |
 
 ## Authoring a Custom WebGL2 ASCII Scene
