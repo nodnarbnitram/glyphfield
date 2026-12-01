@@ -1,0 +1,102 @@
+# glyphfield
+
+> Hybrid WebGL2 + 2D Grid ASCII & Dithered Animated Background Engine with Reactive Signals. Zero runtime dependencies.
+
+## Package Entrypoints
+
+- `glyphfield` — Core runtime (`GlyphfieldEngine`, `createGlyphfield`), palettes (`PALETTES`, `resolvePalette`), reactive signals (`BackgroundSignals`, `SignalNode`), and domain adapters (`laneToSignals`).
+- `glyphfield/scenes` — Built-in reactive scenes:
+  - `orbitalRing()` — Tilted oblique accretion rim with sweeping flow and shepherd arcs (WebGL2)
+  - `blackHole()` — Gravitationally lensed spinning black hole with swirling vortex & photon ring (WebGL2)
+  - `planetHorizon()` — Curved dark planet limb with pulsing eclipse/aurora corona & satellites (WebGL2)
+  - `ringedPlanet()` — 3D rotating banded gas giant with tilted multi-band rings & shepherd moons (WebGL2)
+  - `meadow()` — 2D ASCII cell-grid night/dusk meadow with Victorian lampposts, moths, clouds, rain & lightning (2D Grid)
+- `glyphfield/react` — `<Glyphfield />` component and `useGlyphfield()` hook (`"use client"`).
+- `glyphfield/webgl` — `createShaderScene()` + `GLSL_COMMON` + multi-pass ASCII/Crosshatch/Bayer/Halftone/Braille stylizer.
+- `glyphfield/grid` — `GridCanvas`, `buildDualTonePalette`, `createGlowSprite`, `paintCellGrid` for custom 2D ASCII worlds.
+- `glyphfield/adapters` — `laneToSignals()`, `laneFromCounts()`, `LaneState`.
+
+## Quick Start (Vanilla)
+
+```ts
+import { createGlyphfield, laneToSignals } from "glyphfield";
+import { blackHole } from "glyphfield/scenes";
+
+const engine = createGlyphfield(containerEl, {
+  scene: blackHole(),
+  palette: "emerald",
+  style: { style: "crosshatch", cellSize: 4, bloom: 0.55, dim: 0.15 },
+  signals: { intensity: 0.4, load: 0.5 },
+});
+
+// Drive dynamically from any app telemetry or qip Lane state:
+engine.setSignals(laneToSignals(laneState));
+
+// Trigger an imperative visual surge (e.g. compaction, deploy, message):
+engine.trigger("burst", { strength: 1.0 });
+
+// Hot-swap scenes (even across WebGL2 <-> 2D Grid):
+engine.setScene(meadow());
+
+// Machine-readable state introspection:
+const state = engine.snapshot();
+```
+
+## Quick Start (React)
+
+```tsx
+import { Glyphfield, useGlyphfield } from "glyphfield/react";
+import { laneToSignals } from "glyphfield";
+
+export function Backdrop({ lane }) {
+  const { engineRef, onReady } = useGlyphfield();
+  return (
+    <Glyphfield
+      scene="ringed-planet"
+      palette="emerald"
+      stylizer={{ style: "crosshatch", cellSize: 4, bloom: 0.45 }}
+      dim={0.2}
+      signals={laneToSignals(lane)}
+      onReady={onReady}
+    />
+  );
+}
+```
+
+## Universal Signal Contract (`BackgroundSignals`)
+
+| Field | Range / Type | Effect across scenes |
+|---|---|---|
+| `intensity` | `0..1` | Spin speed, turbulence, aurora shimmer, wind gusts |
+| `load` | `0..1` | Cloud cover, accretion disk mass, ring span, corona width |
+| `focus` | `{ x, y } \| string \| null` | Focal apex / target lamp / pointer drift |
+| `nodes` | `SignalNode[]` | Lampposts & moths (Meadow), orbiting plasma knots (Black Hole), shepherd moons (Ringed Planet), satellites (Horizon), shepherd arcs (Orbital Ring) |
+| `trigger("burst")` | `{ strength?, x?, y? }` | Rain + lightning (Meadow), relativistic shockwave (Black Hole), radial wave (Ring), CME flare (Horizon), polar aurora (Saturn) |
+
+## Authoring a Custom WebGL2 ASCII Scene
+
+```ts
+import { createShaderScene } from "glyphfield/webgl";
+
+export const myWave = () =>
+  createShaderScene({
+    descriptor: {
+      id: "my-wave",
+      name: "My Wave",
+      description: "Custom procedural wave rendered through the glyphfield stylizer.",
+      signalMap: {
+        intensity: "Wave speed",
+        load: "Wave amplitude",
+        nodes: "Unused",
+        burst: "Pulse flash",
+      },
+    },
+    fragment: `
+      vec4 shade(vec2 uv) {
+        float w = 0.5 + 0.5 * sin(uv.x * 12.0 + uTime * (1.0 + uIntensity * 3.0));
+        float lum = smoothstep(0.2, 0.9, w * (0.5 + 0.5 * uLoad)) + uBurst * 0.4;
+        return vec4(lum, lum * 0.5, uBurst, 0.0);
+      }
+    `,
+  });
+```

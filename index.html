@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>glyphfield — ASCII &amp; Dither Background Studio</title>
+    <link rel="stylesheet" href="/playground/style.css" />
+  </head>
+  <body>
+    <div id="stage" class="stage"></div>
+
+    <main id="mock-ui" class="mock-ui" hidden>
+      <div class="mock-card">
+        <div class="mock-kicker">QIP LANE · LIVE WORKSPACE</div>
+        <h1>Ship backgrounds that breathe with your system.</h1>
+        <p>
+          Every glyphfield scene reacts to the same live signal bus — context fill, active agents,
+          and compaction bursts translate natively across cosmic shaders and 2D ASCII worlds.
+        </p>
+        <div class="mock-metrics">
+          <div><span class="k">ACTIVE AGENTS</span><strong id="mock-agents">6</strong></div>
+          <div><span class="k">CONTEXT LOAD</span><strong id="mock-load">42%</strong></div>
+          <div><span class="k">RENDERER</span><strong id="mock-renderer">WEBGL2</strong></div>
+        </div>
+      </div>
+    </main>
+
+    <button id="open-drawer" class="pill-toggle" hidden>studio</button>
+    <aside id="drawer" class="drawer" aria-label="Studio controls"></aside>
+
+    <script type="module" src="/playground/main.ts"></script>
+  </body>
+</html>
