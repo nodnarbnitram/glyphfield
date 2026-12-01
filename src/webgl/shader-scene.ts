@@ -1,19 +1,19 @@
-import type { TriggerPayload } from "../core/signals";
+import type { TriggerPayload } from "../core/signals.js";
 import type {
   Scene,
   SceneDescriptor,
   SceneFrameContext,
   StyleMode,
-} from "../core/types";
-import { GLSL_COMMON } from "./glsl-common";
+} from "../core/types.js";
+import { GLSL_COMMON } from "./glsl-common.js";
 import {
   buildAsciiAtlasTexture,
   createProgram,
   createRenderTarget,
   resizeRenderTarget,
   type RenderTarget,
-} from "./gl-utils";
-import { STYLIZER_FRAG } from "./stylizer";
+} from "./gl-utils.js";
+import { STYLIZER_FRAG } from "./stylizer.js";
 
 const STYLE_INDEX: Record<StyleMode, number> = {
   crosshatch: 0,

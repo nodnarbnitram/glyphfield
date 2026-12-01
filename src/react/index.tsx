@@ -1,9 +1,11 @@
+"use client";
+
 import { useEffect, useRef, type CSSProperties } from "react";
-import { GlyphfieldEngine } from "../core/engine";
-import type { ColorMode, PaletteInput } from "../core/palette";
-import type { BackgroundSignals } from "../core/signals";
-import type { Scene, StyleMode, StylizerConfig } from "../core/types";
-import { createScene, type BuiltinSceneId } from "../scenes";
+import { GlyphfieldEngine } from "../core/engine.js";
+import type { ColorMode, PaletteInput } from "../core/palette.js";
+import type { BackgroundSignals } from "../core/signals.js";
+import type { Scene, StyleMode, StylizerConfig } from "../core/types.js";
+import { createScene, type BuiltinSceneId } from "../scenes/index.js";
 
 export interface GlyphfieldProps {
   /** Built-in scene id or a custom Scene factory/instance. */

@@ -4,4 +4,4 @@ export {
   toneIndex,
   createGlowSprite,
   paintCellGrid,
-} from "./grid-canvas";
+} from "./grid-canvas.js";

@@ -1,5 +1,5 @@
-import { fbm2D, noise2D, smoothstep } from "../../core/math";
-import type { MeadowWorld } from "./world";
+import { fbm2D, noise2D, smoothstep } from "../../core/math.js";
+import type { MeadowWorld } from "./world.js";
 
 const BANKS = [
   { y: 0.22, up: 0.2, down: 0.05, k: 1.9, drift: 0.012 },

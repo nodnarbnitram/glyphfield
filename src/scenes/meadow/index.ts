@@ -1,19 +1,19 @@
-import type { AgentRole, LaneState } from "../../adapters/lane";
-import { clamp, hash3, noise2D, smoothstep } from "../../core/math";
-import type { ColorMode } from "../../core/palette";
-import type { ResolvedSignals } from "../../core/signals";
-import type { Scene, SceneDescriptor, SceneFrameContext } from "../../core/types";
-import { createGlowSprite, GridCanvas } from "../../grid/grid-canvas";
-import { CloudField } from "./clouds";
-import { BODY, LAMP_GLYPHS, LANTERN_V, lampPart } from "./lamp-shape";
+import type { AgentRole, LaneState } from "../../adapters/lane.js";
+import { clamp, hash3, noise2D, smoothstep } from "../../core/math.js";
+import type { ColorMode } from "../../core/palette.js";
+import type { ResolvedSignals } from "../../core/signals.js";
+import type { Scene, SceneDescriptor, SceneFrameContext } from "../../core/types.js";
+import { createGlowSprite, GridCanvas } from "../../grid/grid-canvas.js";
+import { CloudField } from "./clouds.js";
+import { BODY, LAMP_GLYPHS, LANTERN_V, lampPart } from "./lamp-shape.js";
 import {
   buildMeadowPalette,
   MEADOW_PALETTE_SIZE,
   MEADOW_THEMES,
   meadowTone,
   type MeadowTheme,
-} from "./theme";
-import { DEFAULT_MEADOW_WEATHER, RAIN_PARAMS, type MeadowWeather } from "./weather";
+} from "./theme.js";
+import { DEFAULT_MEADOW_WEATHER, RAIN_PARAMS, type MeadowWeather } from "./weather.js";
 import {
   LAMP_HEIGHT,
   LANTERN_Y,
@@ -23,7 +23,7 @@ import {
   WINGSPAN,
   type Lamp,
   type Moth,
-} from "./world";
+} from "./world.js";
 
 const wind = (x: number, t: number) =>
   0.6 * Math.sin(x * 0.006 - t * 1.1) + 0.4 * Math.sin(x * 0.017 - t * 2.3 + 1.3);
@@ -682,5 +682,5 @@ export function meadow(initialOptions: MeadowSceneOptions = {}): Scene {
 }
 
 export { MAX_LAMPS, MAX_MOTHS_PER_LAMP };
-export type { CloudStyle, RainStyle, MeadowWeather } from "./weather";
-export { DEFAULT_MEADOW_WEATHER, RAIN_PARAMS } from "./weather";
+export type { CloudStyle, RainStyle, MeadowWeather } from "./weather.js";
+export { DEFAULT_MEADOW_WEATHER, RAIN_PARAMS } from "./weather.js";

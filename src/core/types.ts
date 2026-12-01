@@ -1,5 +1,5 @@
-import type { ColorMode, PaletteInput, ResolvedPalette } from "./palette";
-import type { BackgroundSignals, ResolvedSignals, TriggerPayload } from "./signals";
+import type { ColorMode, PaletteInput, ResolvedPalette } from "./palette.js";
+import type { BackgroundSignals, ResolvedSignals, TriggerPayload } from "./signals.js";
 
 export type StyleMode = "crosshatch" | "bayer" | "ascii" | "halftone" | "braille" | "raw";
 

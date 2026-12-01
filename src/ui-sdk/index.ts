@@ -6,12 +6,12 @@ import {
   type Named,
 } from "@ui-sdk/core";
 import { createAgent, registerTools } from "@ui-sdk/core/agent";
-import { GlyphfieldEngine } from "../core/engine";
-import { clamp } from "../core/math";
-import type { ColorMode, PaletteName } from "../core/palette";
-import type { BackgroundSignals } from "../core/signals";
-import type { GlyphfieldSnapshot, RendererKind, StyleMode } from "../core/types";
-import { createScene, type BuiltinSceneId } from "../scenes";
+import { GlyphfieldEngine } from "../core/engine.js";
+import { clamp } from "../core/math.js";
+import type { ColorMode, PaletteName } from "../core/palette.js";
+import type { BackgroundSignals } from "../core/signals.js";
+import type { GlyphfieldSnapshot, RendererKind, StyleMode } from "../core/types.js";
+import { createScene, type BuiltinSceneId } from "../scenes/index.js";
 
 export type GlyphfieldChangeReason = "imperative" | "agent" | "user";
 

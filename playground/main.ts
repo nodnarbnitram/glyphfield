@@ -8,18 +8,18 @@ import {
   type LaneState,
   type PaletteName,
   type StyleMode,
-} from "../src";
+} from "../src/index.js";
 import {
   MAX_LAMPS,
   type BuiltinSceneId,
   type CloudStyle,
   type MeadowWeather,
   type RainStyle,
-} from "../src/scenes";
+} from "../src/scenes/index.js";
 import {
   createGlyphfieldAgent,
   glyphfieldPrimitive,
-} from "../src/ui-sdk";
+} from "../src/ui-sdk/index.js";
 
 // 1. Initialize @ui-sdk/core agent bridge BEFORE primitives mount so it discovers them live.
 const { agent } = createGlyphfieldAgent({ registerWebMCP: true });

@@ -1,4 +1,4 @@
-import { clamp, hexToRgb, sampleRgbRamp } from "../core/math";
+import { clamp, hexToRgb, sampleRgbRamp } from "../core/math.js";
 
 /**
  * Palette-indexed 2D ASCII cell grid with counting-sort draw batching.

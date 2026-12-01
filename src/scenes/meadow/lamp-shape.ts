@@ -1,4 +1,4 @@
-import { smoothstep } from "../../core/math";
+import { smoothstep } from "../../core/math.js";
 
 export const PLINTH = 1;
 export const BASE = 2;

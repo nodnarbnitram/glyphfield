@@ -1,5 +1,5 @@
-import { rand } from "../../core/math";
-import type { RainParams } from "./weather";
+import { rand } from "../../core/math.js";
+import type { RainParams } from "./weather.js";
 
 export interface Drop {
   x: number;

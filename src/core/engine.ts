@@ -1,6 +1,6 @@
-import { clamp } from "./math";
-import { resolvePalette, type ColorMode, type PaletteInput, type ResolvedPalette } from "./palette";
-import { SignalController, type BackgroundSignals, type TriggerPayload } from "./signals";
+import { clamp } from "./math.js";
+import { resolvePalette, type ColorMode, type PaletteInput, type ResolvedPalette } from "./palette.js";
+import { SignalController, type BackgroundSignals, type TriggerPayload } from "./signals.js";
 import {
   DEFAULT_STYLIZER,
   type GlyphfieldOptions,
@@ -9,7 +9,7 @@ import {
   type Scene,
   type StyleMode,
   type StylizerConfig,
-} from "./types";
+} from "./types.js";
 
 const STEP = 1 / 60;
 const MAX_STEPS = 4;

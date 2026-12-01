@@ -1,6 +1,6 @@
-export { createShaderScene, type ShaderSceneDefinition } from "./shader-scene";
-export { GLSL_COMMON } from "./glsl-common";
-export { STYLIZER_FRAG } from "./stylizer";
+export { createShaderScene, type ShaderSceneDefinition } from "./shader-scene.js";
+export { GLSL_COMMON } from "./glsl-common.js";
+export { STYLIZER_FRAG } from "./stylizer.js";
 export {
   FULLSCREEN_VERT,
   compileShader,
@@ -9,4 +9,4 @@ export {
   resizeRenderTarget,
   buildAsciiAtlasTexture,
   type RenderTarget,
-} from "./gl-utils";
+} from "./gl-utils.js";

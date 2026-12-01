@@ -1,4 +1,4 @@
-export { GlyphfieldEngine, createGlyphfield } from "./core/engine";
+export { GlyphfieldEngine, createGlyphfield } from "./core/engine.js";
 export {
   PALETTES,
   resolvePalette,
@@ -7,7 +7,7 @@ export {
   type PaletteInput,
   type PaletteName,
   type ResolvedPalette,
-} from "./core/palette";
+} from "./core/palette.js";
 export {
   SignalController,
   type BackgroundSignals,
@@ -15,7 +15,7 @@ export {
   type SignalNode,
   type TrackedNode,
   type TriggerPayload,
-} from "./core/signals";
+} from "./core/signals.js";
 export {
   DEFAULT_STYLIZER,
   type GlyphfieldOptions,
@@ -27,7 +27,7 @@ export {
   type SceneFrameContext,
   type StyleMode,
   type StylizerConfig,
-} from "./core/types";
+} from "./core/types.js";
 export {
   clamp,
   lerp,
@@ -38,7 +38,7 @@ export {
   hexToRgb,
   hexToRgbNorm,
   TAU,
-} from "./core/math";
+} from "./core/math.js";
 export {
   laneToSignals,
   laneFromCounts,
@@ -48,4 +48,4 @@ export {
   type LaneDriver,
   type LaneState,
   type LaneTicket,
-} from "./adapters/lane";
+} from "./adapters/lane.js";

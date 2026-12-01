@@ -1,5 +1,5 @@
-import type { ColorMode } from "../../core/palette";
-import { buildDualTonePalette, toneIndex } from "../../grid/grid-canvas";
+import type { ColorMode } from "../../core/palette.js";
+import { buildDualTonePalette, toneIndex } from "../../grid/grid-canvas.js";
 
 export interface MeadowTheme {
   cool: string[];

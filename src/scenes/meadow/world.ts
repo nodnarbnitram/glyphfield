@@ -1,8 +1,8 @@
-import type { AgentRole, LaneState } from "../../adapters/lane";
-import { EMPTY_LANE } from "../../adapters/lane";
-import { clamp, rand, smoothstep, TAU } from "../../core/math";
-import { Rain, type RainSource } from "./rain";
-import { DEFAULT_MEADOW_WEATHER, RAIN_PARAMS, type MeadowWeather } from "./weather";
+import type { AgentRole, LaneState } from "../../adapters/lane.js";
+import { EMPTY_LANE } from "../../adapters/lane.js";
+import { clamp, rand, smoothstep, TAU } from "../../core/math.js";
+import { Rain, type RainSource } from "./rain.js";
+import { DEFAULT_MEADOW_WEATHER, RAIN_PARAMS, type MeadowWeather } from "./weather.js";
 
 export const LAMP_HEIGHT = 4;
 export const LANTERN_Y = 3.18;

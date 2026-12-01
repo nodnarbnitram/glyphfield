@@ -1,4 +1,4 @@
-import { hexToRgbNorm, sampleRgbRamp } from "./math";
+import { hexToRgbNorm, sampleRgbRamp } from "./math.js";
 
 export type ColorMode = "dark" | "light";
 

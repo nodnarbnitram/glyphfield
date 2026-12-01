@@ -1,4 +1,4 @@
-import { clamp, hash3 } from "./math";
+import { clamp, hash3 } from "./math.js";
 
 /**
  * A discrete live entity fed into any background scene (e.g. an agent, ticket,

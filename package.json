@@ -58,8 +58,8 @@
     "README.md"
   ],
   "peerDependencies": {
-    "react": ">=18",
-    "@ui-sdk/core": ">=0.1.0-beta.1"
+    "@ui-sdk/core": ">=0.1.0-beta.1",
+    "react": ">=18"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -71,10 +71,10 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsup",
+    "build": "rm -rf dist && tsrs -p tsconfig.build.json",
     "build:site": "vite build --outDir dist-site",
     "build:playground": "vite build --outDir dist-site",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "preview": "vite preview --outDir dist-site",
     "prepublishOnly": "pnpm typecheck && pnpm build"
   },
@@ -83,8 +83,8 @@
     "@ui-sdk/core": "0.1.0-beta.23",
     "@ui-sdk/react": "0.1.0-beta.23",
     "react": "^19.3.1",
-    "tsup": "^9.0.0",
-    "typescript": "^6.0.3",
+    "tsrs": "7.1.0-beta.tsrs6",
+    "typescript": "^7.0.2",
     "vite": "^8.4.0"
   }
 }

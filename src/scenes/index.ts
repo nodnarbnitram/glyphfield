@@ -1,14 +1,14 @@
-import { blackHole } from "./black-hole";
-import { meadow, type MeadowSceneOptions } from "./meadow";
-import { orbitalRing } from "./orbital-ring";
-import { planetHorizon } from "./planet-horizon";
-import { ringedPlanet } from "./ringed-planet";
-import type { Scene } from "../core/types";
+import { blackHole } from "./black-hole.js";
+import { meadow, type MeadowSceneOptions } from "./meadow/index.js";
+import { orbitalRing } from "./orbital-ring.js";
+import { planetHorizon } from "./planet-horizon.js";
+import { ringedPlanet } from "./ringed-planet.js";
+import type { Scene } from "../core/types.js";
 
-export { orbitalRing } from "./orbital-ring";
-export { blackHole } from "./black-hole";
-export { planetHorizon } from "./planet-horizon";
-export { ringedPlanet } from "./ringed-planet";
+export { orbitalRing } from "./orbital-ring.js";
+export { blackHole } from "./black-hole.js";
+export { planetHorizon } from "./planet-horizon.js";
+export { ringedPlanet } from "./ringed-planet.js";
 export {
   meadow,
   MAX_LAMPS,
@@ -19,7 +19,7 @@ export {
   type CloudStyle,
   type RainStyle,
   type MeadowWeather,
-} from "./meadow";
+} from "./meadow/index.js";
 
 export type BuiltinSceneId =
   | "orbital-ring"

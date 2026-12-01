@@ -1,5 +1,5 @@
-import { createShaderScene } from "../webgl/shader-scene";
-import type { Scene } from "../core/types";
+import { createShaderScene } from "../webgl/shader-scene.js";
+import type { Scene } from "../core/types.js";
 
 const FRAGMENT = /* glsl */ `
 vec4 shade(vec2 uv) {

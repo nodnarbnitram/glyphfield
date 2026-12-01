@@ -7,4 +7,4 @@ export {
   type LaneDriver,
   type LaneState,
   type LaneTicket,
-} from "./lane";
+} from "./lane.js";

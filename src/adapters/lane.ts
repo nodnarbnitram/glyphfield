@@ -1,5 +1,5 @@
-import { clamp } from "../core/math";
-import type { BackgroundSignals, SignalNode } from "../core/signals";
+import { clamp } from "../core/math.js";
+import type { BackgroundSignals, SignalNode } from "../core/signals.js";
 
 export type AgentRole = "worker" | "reviewer" | "advisor";
 

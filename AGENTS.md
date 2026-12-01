@@ -13,8 +13,8 @@ This repository contains **glyphfield**, a zero-dependency hybrid WebGL2 + 2D ce
 
 ## Commands
 
-- `pnpm typecheck` — TypeScript check (`tsc --noEmit`)
-- `pnpm build` — Build ESM bundles + `.d.ts` declarations to `dist/` via `tsup`
+- `pnpm typecheck` — TypeScript check via `tsrs --noEmit`
+- `pnpm build` — Emit clean ESM + `.d.ts` + `.d.ts.map` declarations to `dist/` directly via `tsrs -p tsconfig.build.json`
 - `pnpm dev` — Launch the Studio site locally (`http://localhost:5179`)
 - `pnpm build:site` — Build static hostable Studio site to `dist-site/`
 
